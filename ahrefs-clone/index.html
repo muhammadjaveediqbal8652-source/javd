@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RankLab — SEO Explorer</title>
+  <meta name="description" content="RankLab SEO Explorer — Ahrefs-style dashboard clone for group buy platforms." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230f6fff'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>R</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-logo">R</span>
+        <span class="brand-name">RankLab</span>
+      </div>
+      <nav class="nav">
+        <a href="#" class="nav-item active" data-view="dashboard">
+          <span class="ic">◧</span> Dashboard
+        </a>
+        <a href="#" class="nav-item" data-view="site">
+          <span class="ic">◎</span> Site Explorer
+        </a>
+        <a href="#" class="nav-item" data-view="keywords">
+          <span class="ic">⌕</span> Keywords Explorer
+        </a>
+        <a href="#" class="nav-item" data-view="backlinks">
+          <span class="ic">⛓</span> Backlinks
+        </a>
+        <a href="#" class="nav-item" data-view="content">
+          <span class="ic">▤</span> Top Pages
+        </a>
+        <a href="#" class="nav-item" data-view="audit">
+          <span class="ic">✚</span> Site Audit
+        </a>
+        <a href="#" class="nav-item" data-view="competitors">
+          <span class="ic">⚔</span> Competitors
+        </a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="plan-badge">
+          <div class="plan-title">Group Buy Plan</div>
+          <div class="plan-sub">Shared access · Active</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+        <form class="search" id="searchForm">
+          <span class="search-ic">⌕</span>
+          <input id="domainInput" type="text" placeholder="Enter a domain, e.g. ahrefs.com" autocomplete="off" />
+          <select id="modeSelect" aria-label="Mode">
+            <option value="domain">Domain</option>
+            <option value="prefix">Prefix</option>
+            <option value="url">Exact URL</option>
+          </select>
+          <button type="submit" class="btn-primary">Analyze</button>
+        </form>
+        <div class="topbar-right">
+          <span class="credits" id="credits">Credits: 4,850</span>
+          <div class="avatar">GB</div>
+        </div>
+      </header>
+
+      <main class="content" id="content">
+        <!-- views rendered here -->
+      </main>
+
+      <footer class="footer">
+        <span>RankLab SEO Explorer — demo clone with simulated data.</span>
+        <span>Built for group buy platforms · Not affiliated with Ahrefs.</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
