@@ -12,6 +12,7 @@ Requires: google-chrome (headless) and Pillow.
 
 import base64
 import html
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -20,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "website"
 BUILD = ROOT / "docs" / "build"
 PDF_OUT = ROOT / "docs" / "LocalBoost-Website-Source-Code.pdf"
+# Copy served by the website's "Download PDF" buttons
+PDF_SITE_COPY = SITE / "assets" / PDF_OUT.name
 
 CHROME = "/usr/bin/google-chrome-stable"
 CHROME_FLAGS = [
@@ -266,7 +269,10 @@ def main() -> None:
     doc = build_document_html(shot)
     print("3/3 Printing to PDF…")
     print_to_pdf(doc)
+    PDF_SITE_COPY.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(PDF_OUT, PDF_SITE_COPY)
     print(f"Done: {PDF_OUT.relative_to(ROOT)} ({PDF_OUT.stat().st_size / 1024:.0f} KB)")
+    print(f"Copied to: {PDF_SITE_COPY.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
