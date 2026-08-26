@@ -73,7 +73,7 @@ export default async function ProductPage({ params }: Props) {
   const metrics = [
     product.domainAuthority !== null && { label: "Domain Authority", value: `${product.domainAuthority}+`, icon: TrendingUp },
     product.domainRating !== null && { label: "Domain Rating", value: `${product.domainRating}+`, icon: BarChart3 },
-    product.organicTraffic !== null && { label: "Organic Traffic", value: `${product.organicTraffic.toLocaleString()}+/mo`, icon: TrendingUp },
+    product.organicTraffic !== null && { label: "Organic Traffic", value: `${product.organicTraffic.toLocaleString("en-US")}+/mo`, icon: TrendingUp },
     product.spamScore !== null && { label: "Spam Score", value: `< ${product.spamScore}%`, icon: ShieldCheck },
   ].filter(Boolean) as { label: string; value: string; icon: typeof TrendingUp }[];
 

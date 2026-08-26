@@ -6,7 +6,7 @@ export function Logo({ siteName, light = false }: { siteName: string; light?: bo
   return (
     <Link href="/" className="flex items-center gap-2" aria-label={`${siteName} home`}>
       <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 shadow-sm">
-        <Link2 className="h-4.5 w-4.5 text-white" />
+        <Link2 className="h-4 w-4 text-white" />
       </span>
       <span className={cn("text-lg font-bold tracking-tight", light ? "text-white" : "text-slate-900")}>
         {siteName}

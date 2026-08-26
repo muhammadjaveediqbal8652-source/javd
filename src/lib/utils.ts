@@ -21,11 +21,13 @@ export function generateOrderNumber(): string {
   return `SM-${date}-${rand}`;
 }
 
+/** Fixed locale + UTC so SSR HTML matches client hydration. */
 export function formatDate(date: Date | string): string {
   return new Date(date).toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -36,6 +38,8 @@ export function formatDateTime(date: Date | string): string {
     day: "numeric",
     hour: "numeric",
     minute: "2-digit",
+    hour12: true,
+    timeZone: "UTC",
   });
 }
 

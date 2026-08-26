@@ -1,14 +1,5 @@
 import Link from "next/link";
-import {
-  LayoutDashboard,
-  Package,
-  Clock4,
-  CheckCircle2,
-  User,
-  CreditCard,
-  KeyRound,
-  ShoppingCart,
-} from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { requireUser } from "@/lib/auth/guards";
 import { getSetting } from "@/lib/services/settings.service";
 import { Logo } from "@/components/layout/logo";
@@ -16,13 +7,13 @@ import { SidebarNav, type SidebarItem } from "@/components/dashboard/sidebar-nav
 import { LogoutButton } from "@/components/dashboard/logout-button";
 
 const NAV_ITEMS: SidebarItem[] = [
-  { label: "Overview", href: "/dashboard", icon: LayoutDashboard, exact: true },
-  { label: "My Orders", href: "/dashboard/orders", icon: Package },
-  { label: "Pending Orders", href: "/dashboard/pending", icon: Clock4 },
-  { label: "Completed Orders", href: "/dashboard/completed", icon: CheckCircle2 },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-  { label: "Billing Information", href: "/dashboard/billing", icon: CreditCard },
-  { label: "Change Password", href: "/dashboard/password", icon: KeyRound },
+  { label: "Overview", href: "/dashboard", icon: "LayoutDashboard", exact: true },
+  { label: "My Orders", href: "/dashboard/orders", icon: "Package" },
+  { label: "Pending Orders", href: "/dashboard/pending", icon: "Clock4" },
+  { label: "Completed Orders", href: "/dashboard/completed", icon: "CheckCircle2" },
+  { label: "Profile", href: "/dashboard/profile", icon: "User" },
+  { label: "Billing Information", href: "/dashboard/billing", icon: "CreditCard" },
+  { label: "Change Password", href: "/dashboard/password", icon: "KeyRound" },
 ];
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -50,7 +41,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:flex-row lg:px-8">
         <aside className="lg:w-60 lg:shrink-0">
           <SidebarNav items={NAV_ITEMS} />
-          <div className="hidden border-t border-slate-200 pt-2 mt-2 lg:block">
+          <div className="mt-2 hidden border-t border-slate-200 pt-2 lg:block">
             <LogoutButton />
           </div>
         </aside>

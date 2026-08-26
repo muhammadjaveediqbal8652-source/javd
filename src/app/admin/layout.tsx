@@ -1,17 +1,5 @@
 import Link from "next/link";
-import {
-  LayoutDashboard,
-  Package,
-  ShoppingBag,
-  Users,
-  FolderTree,
-  CreditCard,
-  TicketPercent,
-  Star,
-  Settings,
-  Mail,
-  ExternalLink,
-} from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getSetting } from "@/lib/services/settings.service";
 import { Logo } from "@/components/layout/logo";
@@ -19,16 +7,16 @@ import { SidebarNav, type SidebarItem } from "@/components/dashboard/sidebar-nav
 import { LogoutButton } from "@/components/dashboard/logout-button";
 
 const NAV_ITEMS: SidebarItem[] = [
-  { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
-  { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
-  { label: "Products", href: "/admin/products", icon: Package },
-  { label: "Customers", href: "/admin/customers", icon: Users },
-  { label: "Categories", href: "/admin/categories", icon: FolderTree },
-  { label: "Payments", href: "/admin/payments", icon: CreditCard },
-  { label: "Coupons", href: "/admin/coupons", icon: TicketPercent },
-  { label: "Reviews", href: "/admin/reviews", icon: Star },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
-  { label: "Email Templates", href: "/admin/email-templates", icon: Mail },
+  { label: "Dashboard", href: "/admin", icon: "LayoutDashboard", exact: true },
+  { label: "Orders", href: "/admin/orders", icon: "ShoppingBag" },
+  { label: "Products", href: "/admin/products", icon: "Package" },
+  { label: "Customers", href: "/admin/customers", icon: "Users" },
+  { label: "Categories", href: "/admin/categories", icon: "FolderTree" },
+  { label: "Payments", href: "/admin/payments", icon: "CreditCard" },
+  { label: "Coupons", href: "/admin/coupons", icon: "TicketPercent" },
+  { label: "Reviews", href: "/admin/reviews", icon: "Star" },
+  { label: "Settings", href: "/admin/settings", icon: "Settings" },
+  { label: "Email Templates", href: "/admin/email-templates", icon: "Mail" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -50,7 +38,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               href="/"
               className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-700"
             >
-              <ExternalLink className="h-4 w-4" /> <span className="hidden sm:inline">View store</span>
+              <ExternalLink className="h-4 w-4" />{" "}
+              <span className="hidden sm:inline">View store</span>
             </Link>
             <span className="hidden text-sm text-slate-400 sm:inline">|</span>
             <span className="max-w-40 truncate text-sm font-medium text-slate-700">{admin.name}</span>
