@@ -1,0 +1,405 @@
+// SEO Backlinks & Guest Post Marketplace — Prisma schema
+// Money values are stored as integer cents to avoid floating point errors.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------------
+// Users & Auth
+// ------------------------------------------------------------
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(CUSTOMER)
+
+  // Billing information
+  billingCompany  String?
+  billingAddress  String?
+  billingCity     String?
+  billingCountry  String?
+  billingPostcode String?
+  billingTaxId    String?
+
+  // Paddle customer reference
+  paddleCustomerId String? @unique
+
+  passwordResetToken   String?   @unique
+  passwordResetExpires DateTime?
+
+  orders        Order[]
+  reviews       Review[]
+  notifications Notification[]
+  adminNotes    AdminNote[]
+  uploads       UploadedFile[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+// ------------------------------------------------------------
+// Catalog
+// ------------------------------------------------------------
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String?
+  sortOrder   Int     @default(0)
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum LinkType {
+  GUEST_POST
+  NICHE_EDIT
+  LINK_INSERTION
+  DIRECTORY
+  EDITORIAL
+  MIXED
+}
+
+model Product {
+  id               String        @id @default(cuid())
+  name             String
+  slug             String        @unique
+  description      String
+  shortDescription String
+  price            Int // cents
+  salePrice        Int? // cents
+  currency         String        @default("USD")
+  categoryId       String
+  category         Category      @relation(fields: [categoryId], references: [id])
+  featuredImage    String?
+  galleryImages    String[]      @default([])
+  deliveryDaysMin  Int           @default(5)
+  deliveryDaysMax  Int           @default(10)
+  linkType         LinkType      @default(GUEST_POST)
+  domainAuthority  Int?
+  domainRating     Int?
+  organicTraffic   Int?
+  spamScore        Int?
+  dofollow         Boolean       @default(true)
+  warrantyMonths   Int           @default(12)
+  backlinksCount   Int           @default(0)
+  guestPostsCount  Int           @default(0)
+  status           ProductStatus @default(ACTIVE)
+  featured         Boolean       @default(false)
+  seoTitle         String?
+  seoDescription   String?
+  whatsIncluded    String[]      @default([])
+  requirements     String?
+  salesCount       Int           @default(0)
+
+  // Dynamic campaign field configuration (admin-configurable, no code change needed).
+  // JSON array of: { key, label, type: "text"|"url"|"textarea"|"file", required, placeholder?, helpText? }
+  campaignFields Json @default("[]")
+
+  orderItems OrderItem[]
+  reviews    Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId])
+  @@index([status, featured])
+  @@index([price])
+  @@index([salesCount])
+  @@index([createdAt])
+}
+
+// ------------------------------------------------------------
+// Orders
+// ------------------------------------------------------------
+
+enum OrderStatus {
+  PAYMENT_PENDING
+  PAID
+  PROCESSING
+  IN_REVIEW
+  COMPLETED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+model Order {
+  id          String @id @default(cuid())
+  orderNumber String @unique // human-friendly e.g. SM-20260826-XXXX
+  userId      String
+  user        User   @relation(fields: [userId], references: [id])
+
+  subtotal Int // cents
+  discount Int    @default(0) // cents
+  tax      Int    @default(0) // cents
+  total    Int // cents
+  currency String @default("USD")
+
+  couponId   String?
+  coupon     Coupon? @relation(fields: [couponId], references: [id])
+  couponCode String?
+
+  paymentStatus PaymentStatus @default(PENDING)
+  status        OrderStatus   @default(PAYMENT_PENDING)
+
+  // Billing snapshot at time of order
+  billingName     String
+  billingEmail    String
+  billingCompany  String?
+  billingAddress  String?
+  billingCity     String?
+  billingCountry  String?
+  billingPostcode String?
+  billingTaxId    String?
+
+  deliveryInfo String? // admin-provided delivery report / links
+
+  items      OrderItem[]
+  payments   Payment[]
+  adminNotes AdminNote[]
+  reviews    Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  paidAt    DateTime?
+  completedAt DateTime?
+
+  @@index([userId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  // Snapshot fields so historical orders survive product edits
+  productName String
+  productSlug String
+  unitPrice   Int // cents
+  quantity    Int
+  lineTotal   Int // cents
+
+  campaignDetails CampaignDetails?
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model CampaignDetails {
+  id          String    @id @default(cuid())
+  orderItemId String    @unique
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  // Answers to the product's dynamic campaign fields: { [fieldKey]: value }
+  data Json @default("{}")
+
+  files UploadedFile[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ------------------------------------------------------------
+// Payments (Paddle)
+// ------------------------------------------------------------
+
+model Payment {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id])
+
+  provider            String        @default("paddle")
+  paddleTransactionId String?       @unique
+  paddleCustomerId    String?
+  amount              Int // cents
+  currency            String        @default("USD")
+  status              PaymentStatus @default(PENDING)
+  failureReason       String?
+  rawPayload          Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+// Processed webhook events — guarantees idempotency / prevents duplicate processing.
+model WebhookEvent {
+  id            String   @id @default(cuid())
+  provider      String   @default("paddle")
+  eventId       String   @unique
+  eventType     String
+  processedAt   DateTime @default(now())
+
+  @@index([provider, eventType])
+}
+
+// ------------------------------------------------------------
+// Coupons
+// ------------------------------------------------------------
+
+enum CouponType {
+  PERCENTAGE
+  FIXED
+}
+
+model Coupon {
+  id             String     @id @default(cuid())
+  code           String     @unique
+  type           CouponType
+  value          Int // percentage (1-100) or fixed amount in cents
+  expiresAt      DateTime?
+  usageLimit     Int?
+  usedCount      Int        @default(0)
+  minOrderAmount Int? // cents
+  productIds     String[]   @default([]) // empty = applies to all products
+  active         Boolean    @default(true)
+
+  orders Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active])
+}
+
+// ------------------------------------------------------------
+// Reviews
+// ------------------------------------------------------------
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Review {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  productId String
+  product   Product      @relation(fields: [productId], references: [id])
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id])
+  rating    Int // 1-5
+  title     String
+  content   String
+  status    ReviewStatus @default(PENDING)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId, orderId])
+  @@index([productId, status])
+  @@index([status])
+}
+
+// ------------------------------------------------------------
+// Admin notes / notifications / files / settings
+// ------------------------------------------------------------
+
+model AdminNote {
+  id       String @id @default(cuid())
+  orderId  String
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id])
+  content  String
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model Notification {
+  id     String    @id @default(cuid())
+  userId String
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type   String // e.g. order_placed, payment_successful, order_completed
+  title  String
+  body   String
+  link   String?
+  readAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
+}
+
+model UploadedFile {
+  id                String           @id @default(cuid())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id])
+  campaignDetailsId String?
+  campaignDetails   CampaignDetails? @relation(fields: [campaignDetailsId], references: [id])
+  fieldKey          String? // which campaign field this file answers
+  originalName      String
+  storedName        String           @unique
+  mimeType          String
+  size              Int
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([campaignDetailsId])
+}
+
+model SiteSettings {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+
+  updatedAt DateTime @updatedAt
+}
+
+model EmailTemplate {
+  id      String  @id @default(cuid())
+  key     String  @unique // account_registration, order_placed, payment_successful, ...
+  name    String
+  subject String
+  body    String // supports {{placeholders}}
+  enabled Boolean @default(true)
+
+  updatedAt DateTime @updatedAt
+}
