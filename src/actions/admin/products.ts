@@ -59,7 +59,7 @@ function parseProductForm(formData: FormData) {
   });
 }
 
-function toFieldErrors(issues: { path: (string | number)[]; message: string }[]) {
+function toFieldErrors(issues: { path: PropertyKey[]; message: string }[]) {
   const fieldErrors: Record<string, string> = {};
   for (const issue of issues) fieldErrors[String(issue.path[0])] = issue.message;
   return fieldErrors;
